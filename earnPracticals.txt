@@ -1,0 +1,71 @@
+//------------------Pract1------------------
+index.js
+const http = require("http");
+const express = require("express");
+const path = require("path");
+const {server} = require("socket.io");
+const app = require("app");
+const { Socket } = require("dgram");
+const { log } = require("console");
+const server = http.createServer(app);
+const io = new Server(server);
+
+io.on('connection',(Socket) -> {
+    console.log("A user Connected");
+    socket:on("user message",(message)=> {
+        console.log("Received message :",message);
+        io.emit("message",message);
+    });
+    Socket.on('disconnect',()=>{
+        console.log("A user disconnected");
+    });
+    
+});
+app.use(express.static(path.resolve("./public")));
+
+app.get('/',(req,res) => {
+    res.sendfile(path.resolve("public/index.html"));
+});
+
+server.listen(9000,()=>{
+    console.log("server started on port 9000")
+});
+
+index.html
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width-device-width,intial-state = 1.0">
+        <title>Chat app</title>
+    </head>
+    <body>
+        <h1>Chatting</h1>
+        <input type="text" id="message" placeholder="Enter message"/>
+        <button id="sendBtn">Send</button>
+        <ul id="messages"></ul>
+        <script src="/socket.io/socket.io.js"></script>
+        <script>
+            const socket = io();
+            const sendBtn = document.getElementById("sendBtn");
+            const messageInput = document.getElementById("message");
+            const messagelist = document.getElementById("messages");
+            socket.on("message",(message)=> {
+                const li = document.createElement("li");
+                li.textContent = message;
+                messagelist.appendChild(li);
+            });
+            sendBtn.addEventListener("click",()=>{
+                const message = messageInput.value;
+                if(message){
+                    socket.emit("user-message",message);
+                    messageInput.value=" ";
+                }
+            });
+        </script>
+        </ul>
+    </body>
+</html>
+
+
+
